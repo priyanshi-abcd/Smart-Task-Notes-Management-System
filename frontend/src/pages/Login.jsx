@@ -1,27 +1,36 @@
 import React, { useState } from "react";
 import axios from "axios";
 import Header from "../Components/Header";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login({ darkMode, setDarkMode, isLoggedIn, logout }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const API = import.meta.env.VITE_API_URL;
 
   const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Please enter email and password");
+      return;
+    }
     try {
+      setLoading(true);
+
       const res = await axios.post(`${API}/api/auth/login`, {
         email,
         password
       });
 
       localStorage.setItem("token", res.data.token);
-      window.location.href = "/dashboard";
-    } catch (err) {
-      const message =
-        err.response?.data?.message || "Login failed";
+      navigate("/dashboard");
 
-      alert(message);
+    } catch (err) {
+      alert(err.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,6 +97,7 @@ function Login({ darkMode, setDarkMode, isLoggedIn, logout }) {
           />
 
           <button
+            disabled={loading}
             onClick={handleLogin}
             style={{
               width: "100%",
@@ -98,8 +108,9 @@ function Login({ darkMode, setDarkMode, isLoggedIn, logout }) {
               borderRadius: "5px",
               cursor: "pointer"
             }}
+            
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
 
           <p
@@ -110,9 +121,9 @@ function Login({ darkMode, setDarkMode, isLoggedIn, logout }) {
             }}
           >
             Don't have an account?{" "}
-            <a href="/register" style={{ color: "blue" }}>
+            <Link to="/register" style={{ color: "blue" }}>
               Register here
-            </a>
+            </Link>
           </p>
         </div>
       </div>

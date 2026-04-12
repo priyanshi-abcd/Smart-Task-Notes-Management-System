@@ -1,16 +1,21 @@
 import React, { useState } from "react";
 import axios from "axios";
 import Header from "../Components/Header";
+import { useNavigate, Link } from "react-router-dom";
 
 function Register({ darkMode, setDarkMode, isLoggedIn }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const API = import.meta.env.VITE_API_URL;
+  const navigate = useNavigate();
 
   const handleRegister = async () => {
+    setError("");
+
     if (!name || !email || !password) {
       setError("All fields are required");
       return;
@@ -29,6 +34,8 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
     }
 
     try {
+      setLoading(true);
+
       await axios.post(`${API}/api/auth/register`, {
         name,
         email,
@@ -36,9 +43,12 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
       });
 
       alert("Registered successfully");
-      window.location.href = "/";
+      navigate("/"); // ✅ React way (no reload)
+
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -95,6 +105,7 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
           />
 
           <input
+            type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -123,6 +134,7 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
 
           <button
             onClick={handleRegister}
+            disabled={loading}
             style={{
               width: "100%",
               padding: "10px",
@@ -133,8 +145,21 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
               cursor: "pointer"
             }}
           >
-            Register
+            {loading ? "Registering..." : "Register"}
           </button>
+
+          <p
+            style={{
+              marginTop: "15px",
+              textAlign: "center",
+              fontSize: "14px"
+            }}
+          >
+            Already have an account?{" "}
+            <Link to="/" style={{ color: "blue" }}>
+              Login here
+            </Link>
+          </p>
         </div>
       </div>
     </>

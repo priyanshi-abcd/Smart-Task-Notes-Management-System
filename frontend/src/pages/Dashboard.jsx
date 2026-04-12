@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import Header from "../Components/Header";
 
@@ -21,18 +21,8 @@ function Dashboard() {
     const API = import.meta.env.VITE_API_URL;
 
     const token = localStorage.getItem("token");
-
-    useEffect(() => {
-        if (!token) window.location.href = "/";
-        else fetchTasks();
-    }, []);
-
-    // 🌙 SAVE THEME
-    useEffect(() => {
-        localStorage.setItem("theme", darkMode ? "dark" : "light");
-    }, [darkMode]);
-
-    const fetchTasks = async () => {
+    
+    const fetchTasks = useCallback(async () => {
         try {
             const res = await axios.get(`${API}/api/tasks`, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -41,12 +31,23 @@ function Dashboard() {
         } catch (err) {
             console.log(err);
         }
-    };
+    }, [API, token]);
+
+    useEffect(() => {
+        if (!token) window.location.href = "/";
+        else fetchTasks();
+    }, [token, fetchTasks]);
+
+    // 🌙 SAVE THEME
+    useEffect(() => {
+        localStorage.setItem("theme", darkMode ? "dark" : "light");
+    }, [darkMode]);
+
 
     // ✅ ADD TASK (FIXED)
     const addTask = async () => {
         if (!title.trim()) return;
-console.log("Sending:", { title, dueDate });
+        console.log("Sending:", { title, dueDate });
         await axios.post(
             `${API}/api/tasks`,
             {
