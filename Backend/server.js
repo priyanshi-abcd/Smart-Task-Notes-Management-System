@@ -7,12 +7,31 @@ const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 
 const PORT = process.env.PORT || 5000;
-const frontendUrl = process.env.FRONTEND_URL;
+// const frontendUrl = process.env.FRONTEND_URL;
 
 const app = express();
     
+// app.use(cors({
+//     origin: frontendUrl
+// }));
 app.use(cors({
-    origin: frontendUrl
+  origin: function (origin, callback) {
+    // allow requests without origin (Postman, mobile apps)
+    if (!origin) return callback(null, true);
+
+    // allow all localhost ports
+    if (origin.startsWith("http://localhost")) {
+      return callback(null, true);
+    }
+
+    // allow your deployed frontend
+    if (origin === "https://smart-task-notes-management-system-sigma.vercel.app") {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true
 }));
 
 app.use(express.json());
