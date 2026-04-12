@@ -18,6 +18,8 @@ function Dashboard() {
         localStorage.getItem("theme") === "dark"
     );
 
+    const API = import.meta.env.VITE_API_URL;
+
     const token = localStorage.getItem("token");
 
     useEffect(() => {
@@ -32,7 +34,7 @@ function Dashboard() {
 
     const fetchTasks = async () => {
         try {
-            const res = await axios.get("http://localhost:5000/api/tasks", {
+            const res = await axios.get(`${API}/api/tasks`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setTasks(res.data);
@@ -46,7 +48,7 @@ function Dashboard() {
         if (!title.trim()) return;
 console.log("Sending:", { title, dueDate });
         await axios.post(
-            "http://localhost:5000/api/tasks",
+            `${API}/api/tasks`,
             {
                 title,
                 dueDate: dueDate ? dueDate : null   // 🔥 FIX
@@ -60,7 +62,7 @@ console.log("Sending:", { title, dueDate });
     };
 
     const deleteTask = async (id) => {
-        await axios.delete(`http://localhost:5000/api/tasks/${id}`, {
+        await axios.delete(`${API}/api/tasks/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
         });
         fetchTasks();
@@ -68,7 +70,7 @@ console.log("Sending:", { title, dueDate });
 
     const toggleStatus = async (task) => {
         await axios.put(
-            `http://localhost:5000/api/tasks/${task._id}`,
+            `${API}/api/tasks/${task._id}`,
             {
                 status: task.status === "pending" ? "completed" : "pending"
             },
@@ -87,7 +89,7 @@ console.log("Sending:", { title, dueDate });
     // ✅ SAVE EDIT FIXED
     const saveEdit = async (id) => {
         await axios.put(
-            `http://localhost:5000/api/tasks/${id}`,
+            `${API}/api/tasks/${id}`,
             {
                 title: editText,
                 dueDate: editDate || null   // 🔥 FIX

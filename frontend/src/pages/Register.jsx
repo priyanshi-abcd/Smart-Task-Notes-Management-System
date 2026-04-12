@@ -8,6 +8,8 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
+  const API = import.meta.env.VITE_API_URL;
+
   const handleRegister = async () => {
     if (!name || !email || !password) {
       setError("All fields are required");
@@ -27,7 +29,7 @@ function Register({ darkMode, setDarkMode, isLoggedIn }) {
     }
 
     try {
-      await axios.post("http://localhost:5000/api/auth/register", {
+      await axios.post(`${API}/api/auth/register`, {
         name,
         email,
         password
