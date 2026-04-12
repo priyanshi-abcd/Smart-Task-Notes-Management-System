@@ -9,7 +9,7 @@ function Login({ darkMode, setDarkMode, isLoggedIn, logout }) {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const API = import.meta.env.VITE_API_URL;
+  const API = process.env.REACT_APP_API_URL;
 
   const handleLogin = async () => {
     if (!email || !password) {

@@ -18,7 +18,7 @@ function Dashboard() {
         localStorage.getItem("theme") === "dark"
     );
 
-    const API = import.meta.env.VITE_API_URL;
+    const API = process.env.REACT_APP_API_URL;
 
     const token = localStorage.getItem("token");
     
